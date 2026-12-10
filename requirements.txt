@@ -1,0 +1,16 @@
+charset-normalizer>=3.0.0
+fastapi>=0.166.0
+httpx>=0.28.0
+langchain>=1.5.2
+langchain-chroma>=1.2.0
+langchain-google-genai>=4.5.3
+langchain-nvidia-ai-endpoints>=1.5.0
+langfuse>=5.2.0
+pydantic>=2.14.4
+pydantic-settings>=2.16.3
+pypdf>=7.3.1
+pytest>=9.2.0
+python-multipart>=0.0.34
+redis>=8.2.0
+streamlit>=1.68.0
+uvicorn>=0.34.0

@@ -1,0 +1,24 @@
+{
+  "sqltools.connections": [
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 6024,
+      "driver": "PostgreSQL",
+      "name": "langchain",
+      "database": "langchain",
+      "username": "langchain"
+    },
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5432,
+      "driver": "PostgreSQL",
+      "name": "checkpointer",
+      "database": "postgres",
+      "username": "postgres"
+    }
+  ]
+}
