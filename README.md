@@ -22,27 +22,31 @@ Retrieval-Augmented Generation (RAG) system using ChromaDB and Okapi BM25 hybrid
 
 ## Project structure
 
-- Configuration and logging:
-  - `src/config.py`: `Settings` (`pydantic-settings`) loaded from `.env` via `get_settings()`.
-  - `src/logging.py`: `setup_logging()` and `get_logger()`.
-- Data ingestion (`src/data_ingestion/`):
-  - `src/data_ingestion/_validation.py`: shared path and regular-file validation helpers.
-  - `src/data_ingestion/text.py`: `TextLoader` (`utf-8-sig` default, optional `charset_normalizer` detection, binary-file rejection, newline normalization).
-  - `src/data_ingestion/pdf.py`: `PdfLoader` (page-by-page `pypdf` extraction, password support, blank and scanned page handling).
-  - `src/data_ingestion/chunking.py`: `TextChunker` (`chunk_size=600`, `chunk_overlap=100`, recursive separator splitting).
-  - `src/data_ingestion/embedding.py`: `build_embeddings()` (`NVIDIAEmbeddings`) and `ChromaEmbeddingStore` (batched deterministic upserts, metadata sanitization, `similarity_search`, `get_documents`).
-- Retrieval and reranking (`src/retrieval/`):
-  - `src/retrieval/retrieval.py`: `BM25Index` and `HybridRetriever` (`k=20`, `candidate_multiplier=2`, weighted Reciprocal Rank Fusion with `rrf_k=60`).
-  - `src/retrieval/reranking.py`: `build_reranker()` and `DocumentReranker` (`NVIDIARerank`, `top_n=5`, optional `min_score`).
-- Agent, guardrails, and evaluation:
-  - `src/guardrails.py`: `Guardrails` (blocks harmful input and output with `"I can't help with that."`, replies `"Hello"` to standalone greetings).
-  - `src/agents/agent.py`: `RAGAgent` (`MODEL_1` Gemini primary via `build_chat_model()`, `MODEL_2` NVIDIA fallback via `build_fallback_chat_model()`, `"I don't know."` when no relevant context exists, and Langfuse tracing via `build_langfuse_client()`).
-  - `src/eval.py`: `AgentEvaluator` (LLM judge and deterministic checks for faithfulness and truthfulness, with optional Langfuse score reporting).
-- API, caching, and frontend:
-  - `src/api/ceching.py`: `build_redis_client()` and `RedisCache` (uses `redis_db` from `.env`, versioned namespace invalidation on ingestion, bounded in-memory fallback).
-  - `src/api/app.py`: FastAPI `create_app()` and `app` with a global 40 requests/minute `SlidingWindowRateLimiter` and optional Bearer token auth.
-  - `src/frontend/streamlit.py`: `RagApiClient` and Streamlit UI (`Chat`, `Ingest`, `Retrieve`, `Evaluate`, sidebar health check, and cache invalidation).
-- Tests (`tests/`): unit and integration tests for each module.
+```text
+src/
+├── agents/
+│   ├── __init__.py
+│   └── agent.py              # RAG agent & LLM fallback
+├── api/
+│   ├── app.py                # FastAPI endpoints & rate limiter
+│   └── ceching.py            # Redis & fallback cache
+├── data_ingestion/
+│   ├── _validation.py        # File & path validation
+│   ├── chunking.py           # Text chunking
+│   ├── embedding.py          # Embeddings & ChromaDB store
+│   ├── pdf.py                # PDF loader
+│   └── text.py               # Text/Markdown loader
+├── frontend/
+│   └── streamlit.py          # Streamlit UI
+├── retrieval/
+│   ├── reranking.py          # NVIDIA document reranker
+│   └── retrieval.py          # BM25 + Chroma hybrid search
+├── config.py                 # Env settings
+├── eval.py                   # Answer evaluation
+├── guardrails.py             # Input/output guardrails
+└── logging.py                # Logging setup
+tests/                        # Unit & integration tests
+```
 
 ## Quick start
 
